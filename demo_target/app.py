@@ -29,4 +29,34 @@ def secure():
     resp = make_response("Well configured")
     resp.headers["Content-Security-Policy"] = "default-src'self'"
     resp.headers["Strict-Transport-Security"] = "max-age=315336000; includeSubDomains"
-    resp.headers
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["Referrer-Policy"] = "no-referrer"
+    resp.set_cookie("sid", "demo", secure=True, httponly=True, samesite="Strict")
+    return resp 
+
+@app.route("/weak")
+def weak():
+    # TC-08: headers are present but their values are weak or invalid
+    resp = make_response("Present but weak")
+    resp.headers["Content-Security-Policy"] = "default-src 'self' 'unsafe-inline' 'unsafe-eval'"
+    resp.headers["X-Content-Type-Options"] = "sniff"
+    resp.headers["X-Frame-Options"] = "ALLOWALL"
+    resp.headers["Referrer-Policy"] = "unsafe-url"
+    return resp
+
+@app.route("/cookies-bad")
+def cookies_bad():
+    # TC-14: cookie with no Secure, HttpOnly or SameSite
+    resp = make_response("Insecure cookie")
+    resp.set_cookie("sid", "demo")
+    return resp 
+
+@app.route("/slow")
+def slow():
+    time.sleep(15)
+    return "Finally"
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port = 5001)
+
+
