@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" action="{{ url_for('main.scan') }}">
+  <label for="url">Website address</label>
+  <input id="url" name="url" type="text" placeholder="https://example.com" required>
+  <button type="submit">Start scan</button>
+</form>
+{% endblock %}
