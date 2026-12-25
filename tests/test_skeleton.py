@@ -2,8 +2,8 @@ from app import create_app
 from app import service
 
 
-def client():
-    return create_app({"TESTING": True}).test_client()
+def client(lab = False):
+    return create_app({"TESTING": True, "LAB_MODE": lab}).test_client()
 
 
 def test_home_page_has_form():
@@ -22,7 +22,7 @@ def test_empty_url_is_an_error():
 
 
 def test_valid_url_completes_with_no_findings_yet():
-    r = client().post("/scan", data={"url": "http://127.0.0.1:5001/bare"})
+    r = client(lab = True).post("/scan", data={"url": "http://127.0.0.1:5001/bare"})
     assert b"completed" in r.data
     assert b"No findings yet" in r.data
 
@@ -40,7 +40,7 @@ def test_one_failing_module_does_not_stop_the_others(monkeypatch):
         ("security headers", broken),
         ("cookies", lambda url, timeout: []),
     ])
-    r = client().post("/scan", data={"url": "http://127.0.0.1:5001/bare"})
+    r = client(lab = True).post("/scan", data={"url": "http://127.0.0.1:5001/bare"})
     assert b"The security headers check could not run." in r.data
     assert b"completed" in r.data
     assert b"boom" not in r.data
