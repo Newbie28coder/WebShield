@@ -69,3 +69,11 @@ def validate_url(url, lab_mode = False):
         if _blocked(ip, lab_mode):
             return _fail("That address points to a private or restricted network and cannot be scanned.")
         return ValidationResult(True, url=url, ips=ips)
+
+def address_allowed(text, lab_mode=False):
+    """Check one address, such as the one a connection really went to."""
+
+    return not _blocked(
+        ipaddress.ip_address(text.split("%")[0]),
+        lab_mode
+    )

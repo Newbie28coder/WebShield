@@ -19,6 +19,7 @@ class Finding:
     detail: str                # what was found
     severity: Severity = Severity.INFORMATIONAL   # set by classifier.py
     remediation: str = ""      # set by remediation.py
+    status: str = ""           # "ok", "missing", "weak" or "skipped" (FR-10)
 
 
 @dataclass
@@ -29,3 +30,4 @@ class ScanResult:
     error: str = ""            # message for the user when status is "error"
     notes: list = field(default_factory=list)      # modules that could not run
     findings: list = field(default_factory=list)   # list of Finding
+    final_url: str = "" # where redirects ended; set once the page is fetched 

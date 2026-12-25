@@ -79,8 +79,8 @@ def test_lab_mode_still_blocks_link_local_and_unspecified(url):
     assert not validate_url(url, lab_mode=True).ok 
 
 # TC-05: a valid authorized target starts a scan (through the real app)
-def test_tc05_scan_starts_on_an_authorized_target():
-    r = client(lab = True).post("/scan", data = {"url": "http://127.0.0.1:5001/bare"})
+def test_tc05_scan_starts_on_an_authorized_target(target):
+    r = client(lab=True).post("/scan", data={"url": target + "/bare"})
     assert b"completed" in r.data
 
 def test_normal_mode_blocks_the_same_target_through_the_app():

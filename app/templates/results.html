@@ -2,19 +2,26 @@
 {% block content %}
 <h2>Scan result</h2>
 <p>Target: {{ result.url }}</p>
+{% if result.final_url and result.final_url != result.url %}<p>Final address after redirects: {{ result.final_url }}</p>{% endif %}
 <p>Status: {{ result.status }}</p>
 {% if result.error %}<p class="error">{{ result.error }}</p>{% endif %}
 {% for note in result.notes %}<p class="note">{{ note }}</p>{% endfor %}
 {% if result.status == "completed" %}
   {% if result.findings %}
   <table>
-    <tr><th>Finding</th><th>Severity</th><th>What was found</th><th>How to fix</th></tr>
+    <tr><th>Check</th><th>Status</th><th>What was found</th><th>Severity</th><th>How to fix</th></tr>
     {% for f in result.findings %}
-    <tr><td>{{ f.title }}</td><td>{{ f.severity.name }}</td><td>{{ f.detail }}</td><td>{{ f.remediation }}</td></tr>
+    <tr>
+      <td>{{ f.title }}</td>
+      <td>{{ {"ok": "Good", "missing": "Missing", "weak": "Weak", "skipped": "Not assessed"}.get(f.status, f.status) }}</td>
+      <td>{{ f.detail }}</td>
+      <td>{{ f.severity.name }}</td>
+      <td>{{ f.remediation }}</td>
+    </tr>
     {% endfor %}
   </table>
   {% else %}
-  <p>No findings yet. The checks are added in the next steps.</p>
+  <p>No findings were produced.</p>
   {% endif %}
 {% endif %}
 <p><a href="{{ url_for('main.index') }}">Scan another site</a></p>
